@@ -1,0 +1,23 @@
+# Daily check in GitHub Actions. Needs a repository secret named CRM_TOKEN.
+# It only logs how many proposals exist: the runner is thrown away afterwards,
+# so decisions and the review page live in the local proposals.db.
+name: Daily CRM check
+on:
+  schedule:
+    - cron: "0 12 * * *"  # 12:00 UTC
+  workflow_dispatch:       # adds a "Run workflow" button
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python -m unittest
+      - run: python pipeline.py
+        env:
+          CRM_TOKEN: ${{ secrets.CRM_TOKEN }}

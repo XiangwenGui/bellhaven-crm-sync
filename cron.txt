@@ -1,0 +1,2 @@
+# Every day at 7:00. Install with: crontab cron.txt  (this replaces your current crontab)
+0 7 * * * cd "$HOME/Documents/clipboard-health" && ./venv/bin/python pipeline.py >> data/cron.log 2>&1
