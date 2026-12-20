@@ -69,8 +69,8 @@ does not prove that a community closed. Findlay is missing from the directory to
 
 **Names.** Accounts use the website name, and the note keeps the old one (`Formerly: ...`). I tested the
 CRM search and it does not cover notes, so a rep who searches for "Riverbend" will not find Bellhaven of
-Chagrin Falls. City and state still work at this size. For a large CRM I would add a searchable
-"former names" field. Putting old names in the account name makes it longer with every change.
+Chagrin Falls. City and state still work at this size. Putting old names in the account name would make it longer with
+every change.
 
 **Fields.** The website wins for phone and address. Ashtabula's PO Box was replaced by the street address,
 although it could have been a billing address on purpose. Care type is not compared, because the two
@@ -93,19 +93,40 @@ All changes were already approved, so I put two accounts back to their original 
 I approved the Chagrin Falls rename again. I rejected the Sandusky link on camera to show the reject path,
 then restored it afterwards, because a move to Millstone is still the best explanation.
 
-## Limits and next steps
+## Limits
 
 - GitHub Actions only reports counts. Decisions are in a local SQLite file, so Actions cannot see
-  rejected proposals. In production both would use a shared database, and the review page would need a login.
+  rejected proposals.
 - A duplicate that has both revenue and open AR would be made Inactive with a billing note. None exist
   today. I would ask billing whether it should be left untouched instead.
 - Address matching covers common abbreviations, not typos or suite numbers.
 - Contacts are only moved between duplicates. I did not compare the website's administrators with CRM contacts.
-- I would send the daily result to Slack or email.
+
+## What I would build next
+
+1. **A second source for ownership changes.** The website only shows the current state. CMS publishes ownership
+   and change-of-ownership data for nursing facilities, with dates. That could settle cases like Sandusky, where
+   I inferred the direction of the move but couldn't prove it.
+2. **Former names on our side.** I can't change the CRM's search, but the pipeline can keep every name it has seen
+   for an account. That would help matching when an address is also wrong or missing, and the review app could
+   offer a search by old name.
+3. **Shared decisions and alerts.** Decisions live in a local SQLite file, so the GitHub Action can't see what was
+   rejected. In production they'd go in a shared database with a login that records who approved what, and the
+   daily job would send a Slack message or email for new proposals and for failed or missed runs. The first
+   scheduled run started about five hours late, so a missed run shouldn't go unnoticed.
+4. **Fail loudly when the scrape looks wrong.** If the website layout changes and the scraper finds 5 communities
+   instead of 35, the pipeline would propose changes to about 30 real accounts. It should compare against the count
+   on the home page and stop if they differ.
+5. **Risk-based review.** Low-risk fixes like phone numbers could be approved in bulk, while parent changes,
+   changes of ownership and new accounts always get one-by-one review.
+6. **Contacts.** Compare the administrator listed on each website page with the CRM contacts and propose updates.
+7. **An undo button.** The app already stores the old values, so it could reverse a field change. New accounts can
+   only be made Inactive, because the API has no delete.
 
 ## Time spent
 
-2 hours and 17 minutes of active work, spread over the afternoon.
+About 2.5 hours of active work, spread over two days: roughly 2h15m building the pipeline, reviewing and
+approving proposals, and the rest on GitHub setup, testing the scheduled Action, and recording and uploading the demo.
 
 ## How I used AI
 
